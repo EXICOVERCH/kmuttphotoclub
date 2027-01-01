@@ -116,10 +116,7 @@
                 </div>
                 <button id="cg-create" type="button" class="hidden bg-brand hover:bg-brand-dark text-white font-semibold px-5 py-2.5 rounded-full" data-th="＋ สร้างอัลบั้ม" data-en="＋ Create album">＋ สร้างอัลบั้ม</button>
             </div>
-            <div id="cg-export-notice" class="hidden mb-5 rounded-xl bg-orange-50 border border-orange-200 p-4 text-sm text-gray-700">
-                <p data-th="มีการเปลี่ยนแปลงในเครื่อง ดาวน์โหลด ZIP แล้วแตกไฟล์ลงโฟลเดอร์โปรเจกต์ จากนั้น Commit และ Push เพื่อเผยแพร่" data-en="Changes are local. Download the ZIP, extract it into the project, then commit and push to publish.">มีการเปลี่ยนแปลงในเครื่อง ดาวน์โหลด ZIP แล้วแตกไฟล์ลงโฟลเดอร์โปรเจกต์ จากนั้น Commit และ Push เพื่อเผยแพร่</p>
-                <button id="cg-export" type="button" class="mt-2 font-semibold text-brand" data-th="ดาวน์โหลด ZIP เพื่อเผยแพร่" data-en="Download ZIP to publish">ดาวน์โหลด ZIP เพื่อเผยแพร่</button>
-            </div>
+            <p id="cg-drive-setup" class="hidden mb-5 rounded-xl bg-orange-50 border border-orange-200 p-4 text-sm text-gray-700" data-th="ยังไม่ได้ตั้งค่า Drive API key จะแสดงโฟลเดอร์แบบฝังชั่วคราว ดูวิธีตั้งค่าใน gallery/README.md" data-en="Drive API key is not configured. Folders will be embedded. See gallery/README.md for setup.">ยังไม่ได้ตั้งค่า Drive API key จะแสดงโฟลเดอร์แบบฝังชั่วคราว ดูวิธีตั้งค่าใน gallery/README.md</p>
             <div id="cg-list-view">
                 <div class="flex flex-col sm:flex-row gap-3 mb-7">
                     <input id="cg-search" type="search" class="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 focus:outline-brand" data-th="ค้นหาชื่องาน..." data-en="Search albums..." placeholder="ค้นหาชื่องาน..." aria-label="Search albums">
@@ -150,10 +147,11 @@
                 <label class="block"><span class="block mb-1 font-medium" data-th="ชื่ออัลบั้ม" data-en="Album title">ชื่ออัลบั้ม</span><input id="cg-title" required maxlength="150" class="w-full border border-gray-200 rounded-xl px-3 py-2"></label>
                 <label class="block"><span class="block mb-1 font-medium" data-th="วันที่จัดงาน" data-en="Event date">วันที่จัดงาน</span><input id="cg-date" type="date" required class="w-full border border-gray-200 rounded-xl px-3 py-2"></label>
                 <label class="block"><span class="block mb-1 font-medium" data-th="รายละเอียด" data-en="Description">รายละเอียด</span><textarea id="cg-description" maxlength="2000" rows="3" class="w-full border border-gray-200 rounded-xl px-3 py-2"></textarea></label>
-                <label class="block"><span class="block mb-1 font-medium" data-th="เพิ่มรูปภาพ" data-en="Add photos">เพิ่มรูปภาพ</span><input id="cg-files" type="file" multiple accept="image/jpeg,image/png,image/webp" class="w-full text-sm"><span class="block text-xs text-gray-500 mt-1" data-th="JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป" data-en="JPEG, PNG or WebP, up to 8 MB per photo">JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป</span></label>
-                <label class="block text-sm"><span class="block mb-1 font-medium" data-th="หรือเลือกทั้งโฟลเดอร์" data-en="Or select a folder">หรือเลือกทั้งโฟลเดอร์</span><input id="cg-folder" type="file" webkitdirectory multiple class="w-full text-sm"></label>
-                <div id="cg-pending" class="space-y-1 max-h-40 overflow-y-auto"></div>                <div id="cg-existing" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-                <p class="text-sm text-gray-500" data-th="บันทึกการเปลี่ยนแปลงก่อน แล้วกดดาวน์โหลด ZIP เมื่อต้องการเผยแพร่" data-en="Save changes first. Download the ZIP when you are ready to publish.">บันทึกการเปลี่ยนแปลงก่อน แล้วกดดาวน์โหลด ZIP เมื่อต้องการเผยแพร่</p>
+                <label class="block">
+                    <span class="block mb-1 font-medium" data-th="ลิงก์โฟลเดอร์ Google Drive" data-en="Google Drive folder link">ลิงก์โฟลเดอร์ Google Drive</span>
+                    <input id="cg-folder-url" type="url" required placeholder="https://drive.google.com/drive/folders/..." class="w-full border border-gray-200 rounded-xl px-3 py-2">
+                </label>
+                <p class="text-sm text-gray-500" data-th="อัปโหลดรูปใน Drive แล้วใช้โฟลเดอร์ที่แชร์ให้ผู้มีลิงก์ดูได้" data-en="Upload photos to Drive and use a folder shared for viewing by link.">อัปโหลดรูปใน Drive แล้วใช้โฟลเดอร์ที่แชร์ให้ผู้มีลิงก์ดูได้</p>
                 <p id="cg-progress" role="status" class="text-sm text-gray-600"></p>
                 <div class="flex flex-wrap gap-3 justify-end">
                     <button id="cg-delete" type="button" class="hidden text-red-600 mr-auto font-medium" data-th="ลบอัลบั้ม" data-en="Delete album">ลบอัลบั้ม</button>
@@ -1304,6 +1302,7 @@
             activeViewEventArgs = null;
         }
     </script>
-<script src="club-gallery.js"></script>
+<script src="drive-config.js?v=1"></script>
+<script src="club-gallery.js?v=drive1"></script>
 </body>
 </html>
