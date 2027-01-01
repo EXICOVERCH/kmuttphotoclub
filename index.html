@@ -1152,7 +1152,7 @@
                 ? eventToEdit.photographers.join(', ')
                 : '';
             document.getElementById('save-event-btn').textContent = currentLang === 'th' ? 'บันทึกการแก้ไข' : 'Save Changes';
-            document.getElementById('event-title').focus();
+            document.getElementById(currentLang === 'th' ? 'event-title-th' : 'event-title-en').focus();
         }
 
         function deleteEvent(dateKey, index) {
@@ -1207,19 +1207,36 @@
             }
             saveButton.disabled = true;
             saveButton.classList.add('opacity-60', 'cursor-not-allowed');
+            const dateKey = selectedDateKey;
+            const editIndex = editingEventIndex;
+            let translationUnavailable = false;
+            let translated = { titleTh, titleEn, detailsTh, detailsEn };
+            const needsTranslation = !titleTh || !titleEn || Boolean(detailsTh && !detailsEn) || Boolean(detailsEn && !detailsTh);
             try {
-                const existing = eventsData[selectedDateKey];
+                if (needsTranslation && functions) {
+                    saveButton.textContent = currentLang === 'th' ? 'กำลังแปลภาษา…' : 'Translating…';
+                    try {
+                        const result = await functions.httpsCallable('translateEventFields', { timeout: 6000 })({
+                            titleTh, titleEn, detailsTh, detailsEn
+                        });
+                        translated = {
+                            titleTh: titleTh || result.data?.titleTh || '',
+                            titleEn: titleEn || result.data?.titleEn || '',
+                            detailsTh: detailsTh || result.data?.detailsTh || '',
+                            detailsEn: detailsEn || result.data?.detailsEn || ''
+                        };
+                    } catch (error) {
+                        console.warn('Automatic translation unavailable:', error);
+                        translationUnavailable = true;
+                    }
+                } else if (needsTranslation) {
+                    translationUnavailable = true;
+                }
+                saveButton.textContent = currentLang === 'th' ? 'กำลังบันทึก…' : 'Saving…';
+                const existing = eventsData[dateKey];
                 const dayEvents = existing
                     ? (Array.isArray(existing) ? [...existing] : Object.values(existing)).filter(Boolean)
                     : [];
-                saveButton.textContent = currentLang === 'th' ? 'กำลังแปลและบันทึก…' : 'Translating and saving…';
-                const translationResult = await functions.httpsCallable('translateEventFields')({
-                    titleTh,
-                    titleEn,
-                    detailsTh,
-                    detailsEn
-                });
-                const translated = translationResult.data;
                 const updatedEvent = {
                     title: translated.titleTh || translated.titleEn,
                     title_th: translated.titleTh,
@@ -1229,21 +1246,21 @@
                     details_en: translated.detailsEn,
                     photographers
                 };
-                if (editingEventIndex === null) dayEvents.push(updatedEvent);
-                else dayEvents[editingEventIndex] = updatedEvent;
-                await db.ref('events/' + selectedDateKey).set(dayEvents);
+                if (editIndex === null) dayEvents.push(updatedEvent);
+                else dayEvents[editIndex] = updatedEvent;
+                await db.ref('events/' + dateKey).set(dayEvents);
                 editingEventIndex = null;
                 closeEventModal();
+                if (translationUnavailable) {
+                    showDialog(
+                        currentLang === 'th' ? 'บันทึกงานแล้ว' : 'Event saved',
+                        currentLang === 'th'
+                            ? 'บันทึกข้อความที่กรอกแล้ว การแปลอัตโนมัติยังไม่พร้อม คุณสามารถแก้ไขเพื่อเพิ่มอีกภาษาได้'
+                            : 'Your text was saved. Automatic translation is unavailable; you can edit the event to add the other language.'
+                    );
+                }
             } catch (error) {
-                console.error('Could not translate event fields:', error);
-                const translationError = error?.code === 'functions/not-found' || error?.code === 'functions/failed-precondition'
-                    ? (currentLang === 'th'
-                        ? 'ยังไม่ได้เปิดใช้ระบบแปลภาษาใน Firebase โปรด deploy Cloud Function และเปิด Cloud Translation API ก่อน'
-                        : 'Automatic translation is not configured yet. Deploy the Cloud Function and enable the Cloud Translation API.')
-                    : (currentLang === 'th'
-                        ? `แปลหรือบันทึกไม่สำเร็จ: ${error?.message || 'เกิดข้อผิดพลาด'}`
-                        : `Translation or save failed: ${error?.message || 'Unknown error'}`);
-                showDialog(currentLang === 'th' ? 'แปล/บันทึกไม่สำเร็จ' : 'Translation/save failed', translationError);
+                showEventDatabaseError(error);
             } finally {
                 saveButton.disabled = false;
                 saveButton.classList.remove('opacity-60', 'cursor-not-allowed');
