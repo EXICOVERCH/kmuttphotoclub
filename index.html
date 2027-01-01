@@ -116,6 +116,10 @@
                 </div>
                 <button id="cg-create" type="button" class="hidden bg-brand hover:bg-brand-dark text-white font-semibold px-5 py-2.5 rounded-full" data-th="＋ สร้างอัลบั้ม" data-en="＋ Create album">＋ สร้างอัลบั้ม</button>
             </div>
+            <div id="cg-export-notice" class="hidden mb-5 rounded-xl bg-orange-50 border border-orange-200 p-4 text-sm text-gray-700">
+                <p data-th="มีการเปลี่ยนแปลงในเครื่อง ดาวน์โหลด ZIP แล้วแตกไฟล์ลงโฟลเดอร์โปรเจกต์ จากนั้น Commit และ Push เพื่อเผยแพร่" data-en="Changes are local. Download the ZIP, extract it into the project, then commit and push to publish.">มีการเปลี่ยนแปลงในเครื่อง ดาวน์โหลด ZIP แล้วแตกไฟล์ลงโฟลเดอร์โปรเจกต์ จากนั้น Commit และ Push เพื่อเผยแพร่</p>
+                <button id="cg-export" type="button" class="mt-2 font-semibold text-brand" data-th="ดาวน์โหลด ZIP อีกครั้ง" data-en="Download ZIP again">ดาวน์โหลด ZIP อีกครั้ง</button>
+            </div>
             <div id="cg-list-view">
                 <div class="flex flex-col sm:flex-row gap-3 mb-7">
                     <input id="cg-search" type="search" class="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 focus:outline-brand" data-th="ค้นหาชื่องาน..." data-en="Search albums..." placeholder="ค้นหาชื่องาน..." aria-label="Search albums">
@@ -148,12 +152,12 @@
                 <label class="block"><span class="block mb-1 font-medium" data-th="เพิ่มรูปภาพ" data-en="Add photos">เพิ่มรูปภาพ</span><input id="cg-files" type="file" multiple accept="image/jpeg,image/png,image/webp" class="w-full text-sm"><span class="block text-xs text-gray-500 mt-1" data-th="JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป" data-en="JPEG, PNG or WebP, up to 8 MB per photo">JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป</span></label>
                 <label class="block text-sm"><span class="block mb-1 font-medium" data-th="หรือเลือกทั้งโฟลเดอร์" data-en="Or select a folder">หรือเลือกทั้งโฟลเดอร์</span><input id="cg-folder" type="file" webkitdirectory multiple class="w-full text-sm"></label>
                 <div id="cg-pending" class="space-y-1 max-h-40 overflow-y-auto"></div>                <div id="cg-existing" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-                <label class="flex items-center gap-2"><input id="cg-published" type="checkbox" class="accent-orange-600"><span data-th="เผยแพร่ให้ทุกคนดูได้" data-en="Publish for everyone">เผยแพร่ให้ทุกคนดูได้</span></label>
+                <p class="text-sm text-gray-500" data-th="บันทึกเพื่อสร้าง ZIP แล้วแตกไฟล์ลงโปรเจกต์และ Push ขึ้น GitHub" data-en="Save to create a ZIP, extract it into the project and push to GitHub.">บันทึกเพื่อสร้าง ZIP แล้วแตกไฟล์ลงโปรเจกต์และ Push ขึ้น GitHub</p>
                 <p id="cg-progress" role="status" class="text-sm text-gray-600"></p>
                 <div class="flex flex-wrap gap-3 justify-end">
                     <button id="cg-delete" type="button" class="hidden text-red-600 mr-auto font-medium" data-th="ลบอัลบั้ม" data-en="Delete album">ลบอัลบั้ม</button>
                     <button id="cg-cancel" type="button" class="border border-gray-200 rounded-full px-4 py-2" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
-                    <button id="cg-save" type="submit" class="bg-brand text-white rounded-full px-5 py-2 font-semibold" data-th="บันทึก" data-en="Save">บันทึก</button>
+                    <button id="cg-save" type="submit" class="bg-brand text-white rounded-full px-5 py-2 font-semibold" data-th="บันทึกและสร้าง ZIP" data-en="Save and export ZIP">บันทึกและสร้าง ZIP</button>
                 </div>
             </form>
         </div>
