@@ -53,7 +53,7 @@
     $('works-grid').innerHTML=list.map(p=>{
       const number=String(photos.indexOf(p)+1).padStart(3,'0');
       return `<button type="button" class="works-card" data-photo-id="${escape(p.id)}">
-        <img class="works-card-image" src="${escape(p.thumb)}" alt="" loading="lazy" decoding="async">
+        <span class="works-card-media"><img class="works-card-image" src="${escape(p.thumb)}" alt="" loading="lazy" decoding="async"></span>
         <span class="works-card-number">NO. ${number}</span>
         <span class="works-card-copy">
           <span class="works-card-category">${escape(categoryLabel(p.category))}</span>
