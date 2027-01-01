@@ -84,6 +84,7 @@
                     <button onclick="switchPage('home')" class="nav-link text-brand font-semibold transition-colors focus:outline-none" data-page="home" data-th="หน้าแรก & ผลงาน" data-en="Home & Gallery">หน้าแรก & ผลงาน</button>
                     <button onclick="switchPage('pr')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="pr" data-th="ประชาสัมพันธ์" data-en="PR & News">ประชาสัมพันธ์</button>
                     <button onclick="switchPage('schedule')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="schedule" data-th="ตารางงานชมรม" data-en="Schedule">ตารางงานชมรม</button>
+                    <button onclick="switchPage('club-gallery')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="club-gallery" data-th="คลังรูปชมรม" data-en="Photo Archive">คลังรูปชมรม</button>
                     <button onclick="toggleLanguage()" class="lang-btn-text font-bold text-gray-400 hover:text-brand transition-colors text-sm border-2 border-gray-200 hover:border-brand rounded-full px-3 py-1 bg-gray-50">EN</button>
                 </div>
                 <div class="md:hidden flex items-center gap-3">
@@ -99,9 +100,72 @@
                 <button onclick="switchPage('home')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-brand bg-orange-50 rounded-xl" data-page="home" data-th="หน้าแรก & ผลงาน" data-en="Home & Gallery">หน้าแรก & ผลงาน</button>
                 <button onclick="switchPage('pr')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="pr" data-th="ประชาสัมพันธ์" data-en="PR & News">ประชาสัมพันธ์</button>
                 <button onclick="switchPage('schedule')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="schedule" data-th="ตารางงานชมรม" data-en="Schedule">ตารางงานชมรม</button>
+                <button onclick="switchPage('club-gallery')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="club-gallery" data-th="คลังรูปชมรม" data-en="Photo Archive">คลังรูปชมรม</button>
             </div>
         </div>
     </nav>
+
+    <!-- Club photo archive -->
+    <div id="view-club-gallery" class="page-view hidden pt-24 md:pt-32 pb-16 md:pb-24 bg-gray-50 min-h-screen flex-grow">
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+                <div>
+                    <p class="text-brand font-semibold tracking-widest text-xs mb-2">KMUTT PHOTO CLUB / ARCHIVE</p>
+                    <h1 class="text-3xl md:text-5xl font-bold text-gray-900 mb-2" data-th="คลังรูปชมรม" data-en="Club Photo Archive">คลังรูปชมรม</h1>
+                    <p class="text-gray-500 md:text-lg" data-th="รวมภาพความทรงจำจากทุกกิจกรรมของชมรม" data-en="Browse photographs from our club events.">รวมภาพความทรงจำจากทุกกิจกรรมของชมรม</p>
+                </div>
+                <button id="cg-create" type="button" class="hidden bg-brand hover:bg-brand-dark text-white font-semibold px-5 py-2.5 rounded-full" data-th="＋ สร้างอัลบั้ม" data-en="＋ Create album">＋ สร้างอัลบั้ม</button>
+            </div>
+            <div id="cg-list-view">
+                <div class="flex flex-col sm:flex-row gap-3 mb-7">
+                    <input id="cg-search" type="search" class="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 focus:outline-brand" data-th="ค้นหาชื่องาน..." data-en="Search albums..." placeholder="ค้นหาชื่องาน..." aria-label="Search albums">
+                    <select id="cg-year" class="bg-white border border-gray-200 rounded-xl px-4 py-3 text-gray-700" aria-label="Year"></select>
+                </div>
+                <p id="cg-list-status" role="status" class="text-gray-500 py-6"></p>
+                <div id="cg-albums" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-7"></div>
+            </div>
+            <div id="cg-detail-view" class="hidden">
+                <div class="flex flex-wrap items-center gap-3 mb-5">
+                    <button id="cg-back" class="text-brand font-medium" data-th="← กลับคลังรูป" data-en="← Back to archive">← กลับคลังรูป</button>
+                    <button id="cg-share" class="ml-auto rounded-full bg-white border border-gray-200 px-4 py-2 text-sm font-medium" data-th="แชร์อัลบั้ม" data-en="Share album">แชร์อัลบั้ม</button>
+                    <button id="cg-edit" class="hidden rounded-full bg-brand text-white px-4 py-2 text-sm font-medium" data-th="แก้ไขอัลบั้ม" data-en="Edit album">แก้ไขอัลบั้ม</button>
+                </div>
+                <div id="cg-detail-content"></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="cg-editor" class="hidden fixed inset-0 z-50 bg-black/60 items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Album editor">
+        <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 md:p-7 custom-scrollbar">
+            <div class="flex justify-between items-center mb-5">
+                <h2 id="cg-editor-title" class="text-2xl font-bold"></h2>
+                <button id="cg-editor-close" type="button" class="text-gray-500 text-2xl px-2" aria-label="Close">×</button>
+            </div>
+            <form id="cg-form" class="space-y-4">
+                <label class="block"><span class="block mb-1 font-medium" data-th="ชื่ออัลบั้ม" data-en="Album title">ชื่ออัลบั้ม</span><input id="cg-title" required maxlength="150" class="w-full border border-gray-200 rounded-xl px-3 py-2"></label>
+                <label class="block"><span class="block mb-1 font-medium" data-th="วันที่จัดงาน" data-en="Event date">วันที่จัดงาน</span><input id="cg-date" type="date" required class="w-full border border-gray-200 rounded-xl px-3 py-2"></label>
+                <label class="block"><span class="block mb-1 font-medium" data-th="รายละเอียด" data-en="Description">รายละเอียด</span><textarea id="cg-description" maxlength="2000" rows="3" class="w-full border border-gray-200 rounded-xl px-3 py-2"></textarea></label>
+                <label class="block"><span class="block mb-1 font-medium" data-th="เพิ่มรูปภาพ" data-en="Add photos">เพิ่มรูปภาพ</span><input id="cg-files" type="file" multiple accept="image/jpeg,image/png,image/webp" class="w-full text-sm"><span class="block text-xs text-gray-500 mt-1" data-th="JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป" data-en="JPEG, PNG or WebP, up to 8 MB per photo">JPEG, PNG หรือ WebP ไม่เกิน 8 MB ต่อรูป</span></label>
+                <label class="block text-sm"><span class="block mb-1 font-medium" data-th="หรือเลือกทั้งโฟลเดอร์" data-en="Or select a folder">หรือเลือกทั้งโฟลเดอร์</span><input id="cg-folder" type="file" webkitdirectory multiple class="w-full text-sm"></label>
+                <div id="cg-pending" class="space-y-1 max-h-40 overflow-y-auto"></div>                <div id="cg-existing" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+                <label class="flex items-center gap-2"><input id="cg-published" type="checkbox" class="accent-orange-600"><span data-th="เผยแพร่ให้ทุกคนดูได้" data-en="Publish for everyone">เผยแพร่ให้ทุกคนดูได้</span></label>
+                <p id="cg-progress" role="status" class="text-sm text-gray-600"></p>
+                <div class="flex flex-wrap gap-3 justify-end">
+                    <button id="cg-delete" type="button" class="hidden text-red-600 mr-auto font-medium" data-th="ลบอัลบั้ม" data-en="Delete album">ลบอัลบั้ม</button>
+                    <button id="cg-cancel" type="button" class="border border-gray-200 rounded-full px-4 py-2" data-th="ยกเลิก" data-en="Cancel">ยกเลิก</button>
+                    <button id="cg-save" type="submit" class="bg-brand text-white rounded-full px-5 py-2 font-semibold" data-th="บันทึก" data-en="Save">บันทึก</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="cg-viewer" class="hidden fixed inset-0 z-50 bg-black/95 items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <button id="cg-view-close" class="absolute top-4 right-5 text-white text-3xl" aria-label="Close">×</button>
+        <button id="cg-prev" class="absolute left-2 md:left-6 text-white text-3xl p-2" aria-label="Previous">‹</button>
+        <img id="cg-view-image" class="max-w-[85vw] max-h-[75vh] object-contain" alt="">
+        <button id="cg-next" class="absolute right-2 md:right-6 text-white text-3xl p-2" aria-label="Next">›</button>
+        <div class="absolute bottom-5 flex items-center gap-4 text-white"><span id="cg-counter"></span><button id="cg-download" class="underline text-sm" data-th="ดาวน์โหลด" data-en="Download">ดาวน์โหลด</button></div>
+    </div>
+
 
     <!-- Page 1: Home & Gallery -->
     <div id="view-home" class="page-view block pt-20 md:pt-24 flex-grow">
@@ -703,6 +767,7 @@
             });
         }
         function updateAdminUI() {
+            if (typeof window.refreshClubGalleryAdmin === 'function') window.refreshClubGalleryAdmin();
             const adminText = document.getElementById('admin-toggle-text'); const adminBanner = document.getElementById('admin-status-banner'); const addPrBtn = document.getElementById('admin-add-pr-container');
             if (isAdmin) { adminText.textContent = currentLang === 'th' ? "ออกจากระบบ (Admin)" : "Logout (Admin)"; adminText.classList.add('text-brand'); adminText.classList.remove('text-gray-500'); if(adminBanner) adminBanner.classList.remove('hidden'); if(addPrBtn) addPrBtn.classList.remove('hidden'); }
             else { adminText.textContent = currentLang === 'th' ? "ผู้ดูแลระบบ" : "Admin"; adminText.classList.remove('text-brand'); adminText.classList.add('text-gray-500'); if(adminBanner) adminBanner.classList.add('hidden'); if(addPrBtn) addPrBtn.classList.add('hidden'); }
@@ -921,7 +986,7 @@
         });
 
         function switchPage(pageId) {
-            document.querySelectorAll('.page-view').forEach(v => { v.classList.add('hidden'); v.classList.remove('block'); }); document.getElementById(`view-${pageId}`).classList.remove('hidden'); document.getElementById(`view-${pageId}`).classList.add('block'); document.querySelectorAll('.nav-link').forEach(l => { if(l.dataset.page === pageId) { l.classList.remove('text-gray-600', 'hover:text-brand'); l.classList.add('text-brand', 'font-semibold'); } else { l.classList.add('text-gray-600', 'hover:text-brand'); l.classList.remove('text-brand', 'font-semibold'); } }); document.getElementById('mobile-menu-panel').classList.add('hidden'); window.scrollTo(0, 0); if(pageId === 'schedule') renderCalendar();
+            document.querySelectorAll('.page-view').forEach(v => { v.classList.add('hidden'); v.classList.remove('block'); }); document.getElementById(`view-${pageId}`).classList.remove('hidden'); document.getElementById(`view-${pageId}`).classList.add('block'); document.querySelectorAll('.nav-link').forEach(l => { if(l.dataset.page === pageId) { l.classList.remove('text-gray-600', 'hover:text-brand'); l.classList.add('text-brand', 'font-semibold'); } else { l.classList.add('text-gray-600', 'hover:text-brand'); l.classList.remove('text-brand', 'font-semibold'); } }); document.getElementById('mobile-menu-panel').classList.add('hidden'); window.scrollTo(0, 0); if(pageId === 'schedule') renderCalendar(); document.dispatchEvent(new CustomEvent('club-page-change', { detail: pageId }));
         }
         document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu-panel').classList.toggle('hidden'));
         function openLightbox(el) { document.getElementById('lightbox-img').src = el.querySelector('img').src; document.getElementById('lightbox-modal').classList.remove('hidden'); }
@@ -1234,5 +1299,6 @@
             activeViewEventArgs = null;
         }
     </script>
+<script src="club-gallery.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@ const { Translate } = require('@google-cloud/translate').v2;
 initializeApp();
 
 const ADMIN_UID = 'sQV1r4r3uqbuTbVugTgIfcUBLz2';
+Object.assign(exports, require('./gallery')(ADMIN_UID));
 const translator = new Translate();
 
 async function translateText(text, target) {
