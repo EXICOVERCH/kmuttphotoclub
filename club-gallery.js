@@ -61,7 +61,7 @@
   }
   function renderDetail() {
     const a = state.detail; if (!a) return;
-    visible('cg-edit', isAdmin); visible('cg-share', true);
+    visible('cg-edit', isAdmin); visible('cg-delete-album', isAdmin); visible('cg-share', true);
     $('cg-detail-content').innerHTML = `<div class="bg-white rounded-2xl border border-gray-100 p-5 md:p-8 mb-6">
       <p class="text-brand text-sm mb-2">${esc(dateLabel(a.date))}</p><h2 class="text-2xl md:text-4xl font-bold mb-3">${esc(a.title)}</h2>
       <p class="text-gray-600 whitespace-pre-wrap">${esc(a.description)}</p></div>
@@ -156,23 +156,30 @@
     state.changed=true;
     $('cg-export-notice').classList.remove('hidden');
   }
-  async function saveChanges(deleteAlbum = false) {
+  async function deleteAlbum(id) {
+    if (!isAdmin || !id) return;
+    if (!confirm(tr('นำอัลบั้มนี้ออกจากคลังรูปหรือไม่? การเปลี่ยนแปลงจะมีผลเมื่อเผยแพร่ไฟล์ใหม่', 'Remove this album? Changes take effect after publishing the updated files.'))) return;
+    state.albums=state.albums.filter(a => a.id!==id);
+    markChanged();
+    closeEditor();
+    await showList();
+  }
+  async function saveChanges() {
     if (!isAdmin || !state.editor) return;
     const a=state.editor;
-    if (!deleteAlbum) {
-      a.title=$('cg-title').value.trim(); a.date=$('cg-date').value; a.description=$('cg-description').value.trim();
-      if (!a.title || !a.date || !a.photos.length) { $('cg-progress').textContent=tr('กรอกชื่อ วันที่ และเพิ่มอย่างน้อยหนึ่งรูป','Enter a title, date and at least one photo.'); return; }
-      if (!a.photos.some(p => p.id===a.coverId)) a.coverId=a.photos[0].id;
-      const clean={id:a.id,title:a.title,date:a.date,description:a.description,coverId:a.coverId,photos:a.photos.map(({id,url,name}) => ({id,url,name}))};
-      state.albums=state.albums.filter(x => x.id!==a.id); state.albums.push(clean);
-    } else state.albums=state.albums.filter(x => x.id!==a.id);
+    a.title=$('cg-title').value.trim(); a.date=$('cg-date').value; a.description=$('cg-description').value.trim();
+    if (!a.title || !a.date || !a.photos.length) {
+      $('cg-progress').textContent=tr('กรอกชื่อ วันที่ และเพิ่มอย่างน้อยหนึ่งรูป','Enter a title, date and at least one photo.');
+      return;
+    }
+    if (!a.photos.some(p => p.id===a.coverId)) a.coverId=a.photos[0].id;
+    const clean={id:a.id,title:a.title,date:a.date,description:a.description,coverId:a.coverId,photos:a.photos.map(({id,url,name}) => ({id,url,name}))};
+    state.albums=state.albums.filter(x => x.id!==a.id); state.albums.push(clean);
     markChanged(); closeEditor();
-    if (state.detail && !deleteAlbum) { state.detail=state.albums.find(x => x.id===a.id) || null; if(state.detail) renderDetail(); else await showList(); }
-    else await showList();
-    try {
-      await exportBundle();
-      notify(tr('เตรียมไฟล์แล้ว','Files prepared'), tr('แตกไฟล์ ZIP แล้วอัปโหลดโฟลเดอร์ gallery เข้า GitHub เพื่อเผยแพร่','Extract the ZIP and upload the gallery folder to GitHub to publish.'));
-    } catch (e) { notify(tr('สร้าง ZIP ไม่สำเร็จ','ZIP failed'),e.message); }
+    if (state.detail) {
+      state.detail=state.albums.find(x => x.id===a.id) || null;
+      if (state.detail) renderDetail(); else await showList();
+    } else await showList();
   }
   $('cg-form').addEventListener('submit', e => { e.preventDefault(); saveChanges(); });
   $('cg-files').addEventListener('change', e => { addFiles(e.target); renderPreviews(); });
@@ -187,9 +194,8 @@
     }
     renderPreviews();
   });
-  $('cg-delete').addEventListener('click', () => {
-    if (confirm(tr('นำอัลบั้มออกจากชุดเผยแพร่หรือไม่?','Remove album from the next export?'))) saveChanges(true);
-  });
+  $('cg-delete').addEventListener('click', () => deleteAlbum(state.editor?.id));
+  $('cg-delete-album').addEventListener('click', () => deleteAlbum(state.detail?.id));
   $('cg-create').addEventListener('click', () => openEditor());
   $('cg-edit').addEventListener('click', () => openEditor(state.detail?.id));
   $('cg-cancel').addEventListener('click', closeEditor);
@@ -226,7 +232,7 @@
     try { await exportBundle(); } catch(e) { notify(tr('สร้าง ZIP ไม่สำเร็จ','ZIP failed'),e.message); }
   });
   window.refreshClubGalleryAdmin=() => {
-    visible('cg-create',isAdmin); visible('cg-edit',isAdmin && !!state.detail);
+    visible('cg-create',isAdmin); visible('cg-edit',isAdmin && !!state.detail); visible('cg-delete-album',isAdmin && !!state.detail);
     if (state.page && state.loaded) { if(state.detail) renderDetail(); else renderList(); }
     if (!isAdmin && state.editor) closeEditor();
   };
