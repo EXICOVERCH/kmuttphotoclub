@@ -38,6 +38,7 @@
         }
     </script>
 
+    <link rel="stylesheet" href="works-showcase.css?v=1">
     <style>
         body { font-family: 'Kanit', sans-serif; background-color: #FFFFFF; -webkit-tap-highlight-color: transparent; }
         #loader { position: fixed; inset: 0; background-color: #FFFFFF; z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.5s ease-out, visibility 0.5s ease-out; }
@@ -82,7 +83,8 @@
                 </a>
                 <div class="hidden md:flex space-x-8 items-center">
                     <button onclick="switchPage('home')" class="nav-link text-brand font-semibold transition-colors focus:outline-none" data-page="home" data-th="หน้าแรก & ผลงาน" data-en="Home & Gallery">หน้าแรก & ผลงาน</button>
-                    <button onclick="switchPage('pr')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="pr" data-th="ประชาสัมพันธ์" data-en="PR & News">ประชาสัมพันธ์</button>
+                    <button onclick="switchPage('works')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="works" data-th="ผลงานชมรม" data-en="Club Works">ผลงานชมรม</button>
+                <button onclick="switchPage('pr')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="pr" data-th="ประชาสัมพันธ์" data-en="PR & News">ประชาสัมพันธ์</button>
                     <button onclick="switchPage('schedule')" class="nav-link text-gray-600 hover:text-brand font-medium transition-colors focus:outline-none" data-page="schedule" data-th="ตารางงานชมรม" data-en="Schedule">ตารางงานชมรม</button>
                     <button onclick="toggleLanguage()" class="lang-btn-text font-bold text-gray-400 hover:text-brand transition-colors text-sm border-2 border-gray-200 hover:border-brand rounded-full px-3 py-1 bg-gray-50">EN</button>
                 </div>
@@ -97,11 +99,66 @@
         <div id="mobile-menu-panel" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full shadow-lg">
             <div class="px-4 pt-2 pb-4 space-y-2">
                 <button onclick="switchPage('home')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-brand bg-orange-50 rounded-xl" data-page="home" data-th="หน้าแรก & ผลงาน" data-en="Home & Gallery">หน้าแรก & ผลงาน</button>
+                <button onclick="switchPage('works')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="works" data-th="ผลงานชมรม" data-en="Club Works">ผลงานชมรม</button>
                 <button onclick="switchPage('pr')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="pr" data-th="ประชาสัมพันธ์" data-en="PR & News">ประชาสัมพันธ์</button>
                 <button onclick="switchPage('schedule')" class="nav-link-mobile w-full text-left block px-4 py-3.5 text-base font-medium text-gray-800 hover:text-brand hover:bg-orange-50 rounded-xl" data-page="schedule" data-th="ตารางงานชมรม" data-en="Schedule">ตารางงานชมรม</button>
             </div>
         </div>
     </nav>
+
+    <!-- Club Works Showcase -->
+    <div id="view-works" class="page-view hidden works-page">
+        <section class="works-hero" aria-labelledby="works-title">
+            <img id="works-hero-image" class="works-hero-image" src="works/thumbs/hero-stage.jpg" alt="" fetchpriority="high">
+            <div class="works-wrap">
+                <div class="works-hero-content">
+                    <p class="works-eyebrow">KMUTT PHOTO CLUB / SHOWCASE</p>
+                    <h1 id="works-title"><span data-th="ผลงาน" data-en="Club ">ผลงาน</span><span class="works-accent" data-th="ชมรม" data-en="Works">ชมรม</span></h1>
+                    <p class="works-hero-description" data-th="สำรวจเรื่องราวของชมรม ผ่านภาพถ่ายที่ถ่ายทอดผู้คน แสง สี และทุกจังหวะของความทรงจำ" data-en="Explore the club through photographs of people, light, color and unforgettable moments.">สำรวจเรื่องราวของชมรม ผ่านภาพถ่ายที่ถ่ายทอดผู้คน แสง สี และทุกจังหวะของความทรงจำ</p>
+                    <button id="works-explore" type="button" class="works-primary"><span data-th="สำรวจผลงาน" data-en="Explore works">สำรวจผลงาน</span><span aria-hidden="true">↓</span></button>
+                </div>
+            </div>
+            <div class="works-hero-footer works-wrap">
+                <div id="works-slides" class="works-slides" aria-label="Featured collections"></div>
+                <button id="works-hero-open" type="button" class="works-hero-caption">
+                    <span id="works-hero-tag">FEATURED / LIVE PERFORMANCE</span>
+                    <strong id="works-hero-caption">แสงสีบนเวที</strong>
+                </button>
+            </div>
+        </section>
+        <section id="works-selected" class="works-section">
+            <div class="works-wrap">
+                <div class="works-section-head">
+                    <div>
+                        <p class="works-eyebrow">01 / SELECTED WORKS</p>
+                        <h2 data-th="คัดสรรผลงาน" data-en="Selected Works">คัดสรรผลงาน</h2>
+                        <p data-th="เลือกหมวดหมู่เพื่อชมภาพแต่ละชุด" data-en="Explore the collections by category.">เลือกหมวดหมู่เพื่อชมภาพแต่ละชุด</p>
+                    </div>
+                    <span id="works-count" class="works-count"></span>
+                </div>
+                <div id="works-filters" class="works-filters" aria-label="Work categories"></div>
+                <div id="works-grid" class="works-grid"></div>
+                <div class="works-end mt-10">
+                    <strong>KMUTT PHOTO CLUB</strong>
+                    <span data-th="ศิลปะและการถ่ายภาพ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี" data-en="Art & Photography, King Mongkut's University of Technology Thonburi">ศิลปะและการถ่ายภาพ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี</span>
+                </div>
+            </div>
+        </section>
+    </div>
+    <dialog id="works-dialog" class="works-dialog" aria-labelledby="works-dialog-title">
+        <div class="works-dialog-top">
+            <h2 id="works-dialog-title"></h2>
+            <button id="works-dialog-close" type="button" class="works-dialog-close" aria-label="Close">×</button>
+        </div>
+        <div class="works-dialog-media"><img id="works-dialog-image" alt=""></div>
+        <div class="works-dialog-bottom">
+            <span id="works-dialog-count" aria-live="polite"></span>
+            <div class="works-dialog-nav">
+                <button id="works-dialog-prev" type="button" class="works-dialog-control" aria-label="Previous photo">‹</button>
+                <button id="works-dialog-next" type="button" class="works-dialog-control" aria-label="Next photo">›</button>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Page 1: Home & Gallery -->
     <div id="view-home" class="page-view block pt-20 md:pt-24 flex-grow">
@@ -461,6 +518,7 @@
                 el.placeholder = el.getAttribute(`data-${currentLang}-placeholder`);
             });
             updateAdminUI();
+            if (typeof window.refreshWorksLanguage === 'function') window.refreshWorksLanguage();
             if (typeof renderDynamicPR === 'function') renderDynamicPR();
             if (typeof renderCalendar === 'function' && document.getElementById('view-schedule').classList.contains('block')) renderCalendar();
             if (typeof selectedDateKey !== 'undefined' && !document.getElementById('event-modal').classList.contains('hidden')) {
@@ -921,7 +979,7 @@
         });
 
         function switchPage(pageId) {
-            document.querySelectorAll('.page-view').forEach(v => { v.classList.add('hidden'); v.classList.remove('block'); }); document.getElementById(`view-${pageId}`).classList.remove('hidden'); document.getElementById(`view-${pageId}`).classList.add('block'); document.querySelectorAll('.nav-link').forEach(l => { if(l.dataset.page === pageId) { l.classList.remove('text-gray-600', 'hover:text-brand'); l.classList.add('text-brand', 'font-semibold'); } else { l.classList.add('text-gray-600', 'hover:text-brand'); l.classList.remove('text-brand', 'font-semibold'); } }); document.getElementById('mobile-menu-panel').classList.add('hidden'); window.scrollTo(0, 0); if(pageId === 'schedule') renderCalendar();
+            document.querySelectorAll('.page-view').forEach(v => { v.classList.add('hidden'); v.classList.remove('block'); }); document.getElementById(`view-${pageId}`).classList.remove('hidden'); document.getElementById(`view-${pageId}`).classList.add('block'); document.querySelectorAll('.nav-link').forEach(l => { if(l.dataset.page === pageId) { l.classList.remove('text-gray-600', 'hover:text-brand'); l.classList.add('text-brand', 'font-semibold'); } else { l.classList.add('text-gray-600', 'hover:text-brand'); l.classList.remove('text-brand', 'font-semibold'); } }); document.querySelectorAll('.nav-link-mobile').forEach(l => { const active = l.dataset.page === pageId; l.classList.toggle('text-brand', active); l.classList.toggle('bg-orange-50', active); l.classList.toggle('text-gray-800', !active); }); document.getElementById('mobile-menu-panel').classList.add('hidden'); window.scrollTo(0, 0); if(pageId === 'schedule') renderCalendar(); if(pageId !== 'works' && typeof window.stopWorksShowcase === 'function') window.stopWorksShowcase();
         }
         document.getElementById('mobile-menu-btn').addEventListener('click', () => document.getElementById('mobile-menu-panel').classList.toggle('hidden'));
         function openLightbox(el) { document.getElementById('lightbox-img').src = el.querySelector('img').src; document.getElementById('lightbox-modal').classList.remove('hidden'); }
@@ -1234,5 +1292,6 @@
             activeViewEventArgs = null;
         }
     </script>
+<script src="works-showcase.js?v=1"></script>
 </body>
 </html>
