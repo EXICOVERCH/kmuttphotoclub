@@ -17,7 +17,7 @@
     {id:'creative', category:'creative', title:['มุมมองสร้างสรรค์','Creative Perspectives'], description:['ทดลองเล่าเรื่องผ่านองค์ประกอบและเทคนิคภาพถ่าย','Visual stories shaped by composition and photographic technique.'], cover:'creative',
       photos:['img/PRM05809-Enhanced-NR.jpg','img/DSCF7378.jpg','img/pannawat_tay-5979.jpg']}
   ];
-  const categories=[['all','ทั้งหมด','All'],['live','การแสดง','Live'],['activity','กิจกรรม','Activities'],['portrait','ภาพบุคคล','Portraits'],['creative','สร้างสรรค์','Creative']];
+  const categories=[['all','ทั้งหมด','All'],['live','การแสดง','Live'],['activity','กิจกรรม','Activities'],['portrait','ภาพบุคคล','Portraits'],['creative','สร้างสรรค์','Creative'],['photo','ภาพถ่ายอื่น ๆ','Other Photos']];
   const slides=[
     {image:'hero-stage', collection:'stage', label:['แสงสีบนเวที','On Stage'], tag:'LIVE PERFORMANCE'},
     {image:'hero-club', collection:'club', label:['เรื่องราวของชมรม','Club Stories'], tag:'CLUB ACTIVITIES'},
@@ -36,39 +36,52 @@
   function renderFilters() {
     $('works-filters').innerHTML=categories.map(([id,th,en])=>`<button type="button" class="works-filter" data-filter="${id}" aria-pressed="${filter===id}">${escape(tr(th,en))}</button>`).join('');
   }
+  const photos=(window.CLUB_WORK_PHOTOS || []).map(p=>{
+    const group=collections.find(c=>c.photos.includes(p.src));
+    return {...p,category:group?.category || 'photo',group,groupIndex:group ? group.photos.indexOf(p.src) : -1};
+  }).sort((a,b)=>{
+    const ar=a.group ? collections.indexOf(a.group) : collections.length;
+    const br=b.group ? collections.indexOf(b.group) : collections.length;
+    return ar-br || a.groupIndex-b.groupIndex || a.name.localeCompare(b.name,undefined,{numeric:true});
+  });
+  const visiblePhotos = () => photos.filter(p=>filter==='all' || p.category===filter);
+  const photoTitle = p => p.group ? label(p.group.title)+' '+String(p.groupIndex+1).padStart(2,'0') :
+    tr('ภาพถ่ายชมรม','Club Photograph')+' '+String(photos.indexOf(p)+1).padStart(3,'0');
   function renderCards() {
-    const list=collections.filter(c=>filter==='all' || c.category===filter);
-    $('works-count').textContent=String(list.length).padStart(2,'0')+' '+tr('ชุดผลงาน','COLLECTIONS');
-    $('works-grid').dataset.filtered=String(filter!=='all');
-    $('works-grid').innerHTML=list.map(c=>{
-      const number=String(collections.indexOf(c)+1).padStart(2,'0');
-      return `<button type="button" class="works-card" data-collection="${c.id}">
-        <img class="works-card-image" src="works/thumbs/${c.cover}.jpg" alt="" loading="lazy" decoding="async">
+    const list=visiblePhotos();
+    $('works-count').textContent=String(list.length).padStart(2,'0')+' '+tr('ภาพ','PHOTOS');
+    $('works-grid').innerHTML=list.map(p=>{
+      const number=String(photos.indexOf(p)+1).padStart(3,'0');
+      return `<button type="button" class="works-card" data-photo-id="${escape(p.id)}">
+        <img class="works-card-image" src="${escape(p.thumb)}" alt="" loading="lazy" decoding="async">
         <span class="works-card-number">NO. ${number}</span>
         <span class="works-card-copy">
-          <span class="works-card-category">${escape(categoryLabel(c.category))}</span>
-          <h3>${escape(label(c.title))}</h3>
-          <p>${escape(label(c.description))}</p>
+          <span class="works-card-category">${escape(categoryLabel(p.category))}</span>
+          <span class="works-card-title">${escape(photoTitle(p))}</span>
         </span><span class="works-card-arrow" aria-hidden="true">↗</span>
       </button>`;
     }).join('');
   }
   function renderPhoto() {
-    if(!selected) return;
-    $('works-dialog-image').src=selected.photos[photo];
-    $('works-dialog-image').alt=label(selected.title)+' '+(photo+1);
-    $('works-dialog-title').textContent=label(selected.title);
-    $('works-dialog-count').textContent=String(photo+1).padStart(2,'0')+' / '+String(selected.photos.length).padStart(2,'0');
-    $('works-dialog-prev').disabled=selected.photos.length<2;
-    $('works-dialog-next').disabled=selected.photos.length<2;
+    if(!selected?.length) return;
+    const p=selected[photo];
+    $('works-dialog-image').src=encodeURI(p.src);
+    $('works-dialog-image').alt=photoTitle(p);
+    $('works-dialog-title').textContent=photoTitle(p);
+    $('works-dialog-count').textContent=String(photo+1).padStart(3,'0')+' / '+String(selected.length).padStart(3,'0');
+    $('works-dialog-prev').disabled=selected.length<2;
+    $('works-dialog-next').disabled=selected.length<2;
   }
-  function openCollection(id) {
-    selected=collections.find(c=>c.id===id); if(!selected) return;
-    photo=0; renderPhoto(); $('works-dialog').showModal();
+  function openPhoto(id) {
+    selected=visiblePhotos();
+    photo=selected.findIndex(p=>p.id===id);
+    if(photo<0) { selected=photos; photo=selected.findIndex(p=>p.id===id); }
+    if(photo<0) return;
+    renderPhoto(); $('works-dialog').showModal();
   }
   function movePhoto(step) {
-    if(!selected) return;
-    photo=(photo+step+selected.photos.length)%selected.photos.length; renderPhoto();
+    if(!selected?.length) return;
+    photo=(photo+step+selected.length)%selected.length; renderPhoto();
   }
   $('works-slides').addEventListener('click',e=>{
     const b=e.target.closest('[data-slide]'); if(!b) return;
@@ -79,9 +92,13 @@
     filter=b.dataset.filter; renderFilters(); renderCards();
   });
   $('works-grid').addEventListener('click',e=>{
-    const b=e.target.closest('[data-collection]'); if(b) openCollection(b.dataset.collection);
+    const b=e.target.closest('[data-photo-id]'); if(b) openPhoto(b.dataset.photoId);
   });
-  $('works-hero-open').addEventListener('click',()=>openCollection(slides[slide].collection));
+  $('works-hero-open').addEventListener('click',()=>{
+    const group=collections.find(c=>c.id===slides[slide].collection);
+    const p=photos.find(p=>p.src===group?.photos[0]);
+    if(p) openPhoto(p.id);
+  });
   $('works-explore').addEventListener('click',()=>$('works-selected').scrollIntoView({behavior:'smooth',block:'start'}));
   $('works-dialog-close').addEventListener('click',()=>$('works-dialog').close());
   $('works-dialog-prev').addEventListener('click',()=>movePhoto(-1));
